@@ -6,8 +6,7 @@ import hashlib
 import base64
 import getpass
 
-# key = Fernet.generate_key()
-# print(key)
+
 
 class engine:
     def __init__(self, key_path: str = "key.dat"):
@@ -52,6 +51,8 @@ class engine:
 
         return base64.urlsafe_b64encode(manipulated)
 
+    def encrypt_files(self, file_path:str):
+        pass
 
 
 if __name__ == "__main__":
