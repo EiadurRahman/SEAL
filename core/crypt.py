@@ -1,15 +1,10 @@
 from cryptography.fernet import Fernet, InvalidToken
 from rich.console import Console
 import os,sys
-import hmac
-import hashlib
 from utils.base64manager import B64Manager
 from utils.keyScrambler import keyScrambler
 import getpass
 import struct 
-
-
-
 
 
 class engine:
@@ -141,17 +136,3 @@ class engine:
 
 
 
-
-if __name__ == "__main__":
-    eng  = engine()
-    # key = eng.generate_key()
-    # password = input("password : ")
-    # print(eng.manipulate_key(password=password,key=key))
-    # name = "/home/yaad/Desktop/BUS_100_IntroToBus_Lecturesheet_7AB.docx"
-    # base = eng.base64Encode(name)
-    # print(base)
-    # string = eng.base64Decode(base)
-    # print(string)
-    
-    # eng.encrypt_files('/home/yaad/Desktop/seal/assets/vid_bkp.mp4')
-    # eng.decrypt_files('/home/yaad/Desktop/seal/assets/dmlkX2JrcC5tcDQ=.SEAL')
