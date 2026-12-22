@@ -8,22 +8,21 @@ import struct
 
 
 class engine:
-    def __init__(self, key_path: str = "key.dat"):
+    def __init__(self, key_path: str = "key.dat", onProgress=None):
         self.console = Console()
         self.key_path = key_path
         self.RUN_VARIABLE = False
-        self.CHUNK_SIZE = (1024 ** 2) * 10 # 10mb
+        self.CHUNK_SIZE = (1024 ** 2) * 1 # 1mb
         self.EXT = 'SEAL'
         self.KEY = None
         self.base64manager = B64Manager()
         self.PASSWORD = getpass.getpass("password : ", echo_char="*")
 
-
-        # in __init__, after self.CHUNK_SIZE:
         self.LEN = struct.Struct('>I')  # 4-byte length prefix
         self.MAX_TOKEN = 4 * (((self.CHUNK_SIZE // 16 + 1) * 16 + 57 + 2) // 3)  # largest possible token
-
         self.KEY_SCRAMBLER = keyScrambler()
+
+        self.onProgress = onProgress
 
         if not os.path.exists(self.key_path):
             print('KEY NOT FOUND, GENERATING NEW KEY...')
@@ -31,11 +30,9 @@ class engine:
             print('RERUN THE SCRIPT')
             sys.exit()
 
-
-        else : 
+        else:
             with open(self.key_path,'rb') as file:
                 self.KEY = self.KEY_SCRAMBLER.manipulate_key(file.read(),self.PASSWORD)
-                # self.KEY = file.read()
             self.RUN_VARIABLE = True
 
     # genereting key
@@ -52,31 +49,30 @@ class engine:
                 key = file.read()
             self.console.print("[bold red]alert![/bold red] key already exists")
             return key
-   
 
-
-    def encrypt_file(self, file_path: str, outputFilePath:str = None):
+    def encrypt_file(self, file_path: str, outputFilePath: str = None):
         REMOVE_FILE = False
         if not self.KEY:
             print('NO KEY FOUND!')
             return
-        
+
         fernet = Fernet(self.KEY)
         if not outputFilePath:
             destination_filename = file_path
-
         else:
             destination_filename = outputFilePath
-            REMOVE_FILE = True
+            REMOVE_FILE = os.path.abspath(outputFilePath) != os.path.abspath(file_path)
         tmp = destination_filename + '.tmp'
 
-
+        total = os.path.getsize(file_path)
 
         with open(file_path, 'rb') as content, open(tmp, 'wb') as destination:
             while chunk := content.read(self.CHUNK_SIZE):
                 token = fernet.encrypt(chunk)
                 destination.write(self.LEN.pack(len(token)))
                 destination.write(token)
+                if self.onProgress:
+                    self.onProgress(content.tell(), total)
             destination.write(self.LEN.pack(0))  # end marker
 
         os.replace(tmp, destination_filename)
@@ -85,22 +81,21 @@ class engine:
         if REMOVE_FILE:
             os.remove(file_path)
 
-
-    def decrypt_file(self, file_path: str, outputFilePath:str = None):
+    def decrypt_file(self, file_path: str, outputFilePath: str = None):
         REMOVE_FILE = False
         if not self.KEY:
             print('NO KEY FOUND !')
             return
 
         fernet = Fernet(self.KEY)
-        name = os.path.basename(file_path).removesuffix(f'.{self.EXT}')
         if not outputFilePath:
             destination_filename = file_path
-                                                
-        else: 
+        else:
             destination_filename = outputFilePath
-            REMOVE_FILE = True
+            REMOVE_FILE = os.path.abspath(outputFilePath) != os.path.abspath(file_path)
         tmp = destination_filename + '.tmp'
+
+        total = os.path.getsize(file_path)
 
         try:
             with open(file_path, 'rb') as content, open(tmp, 'wb') as destination:
@@ -110,6 +105,8 @@ class engine:
                         raise ValueError('file truncated')
                     (n,) = self.LEN.unpack(head)
                     if n == 0:
+                        if self.onProgress:
+                            self.onProgress(content.tell(), total)
                         break
                     if n > self.MAX_TOKEN:
                         raise ValueError('corrupt length field')
@@ -117,6 +114,8 @@ class engine:
                     if len(token) != n:
                         raise ValueError('file truncated')
                     destination.write(fernet.decrypt(token))
+                    if self.onProgress:
+                        self.onProgress(content.tell(), total)
                 if content.read(1):
                     raise ValueError('unexpected data after end marker')
 
@@ -132,7 +131,4 @@ class engine:
         except ValueError as e:
             print(f'[ ERROR ] {e}')
             os.remove(tmp)
-            
-
-
 
