@@ -3,37 +3,83 @@ from rich.console import Console
 import os,sys
 from utils.base64manager import B64Manager
 from utils.keyScrambler import keyScrambler
-import getpass
 import struct 
 
 
-class engine:
-    def __init__(self, key_path: str = "key.dat", onProgress=None):
-        self.console = Console()
-        self.key_path = key_path
-        self.RUN_VARIABLE = False
-        self.CHUNK_SIZE = (1024 ** 2) * 1 # 1mb
-        self.EXT = 'SEAL'
-        self.KEY = None
-        self.base64manager = B64Manager()
-        self.PASSWORD = getpass.getpass("password : ", echo_char="*")
+class Engine:
 
-        self.LEN = struct.Struct('>I')  # 4-byte length prefix
-        self.MAX_TOKEN = 4 * (((self.CHUNK_SIZE // 16 + 1) * 16 + 57 + 2) // 3)  # largest possible token
+    def __init__(
+        self,
+        key_path="key.dat",
+        password=None,
+        onProgress=None
+    ):
+
+        self.console = Console()
+
+        # Configuration
+        self.key_path = key_path
+        self.CHUNK_SIZE = 1024 ** 2  # 1 MB
+        self.EXT = "SEAL"
+
+        # Runtime variables
+        self.RUN_VARIABLE = False
+        self.KEY = None
+        self.PASSWORD = password
+
+        # Utilities
+        self.base64manager = B64Manager()
         self.KEY_SCRAMBLER = keyScrambler()
 
+        # File structure
+        self.LEN = struct.Struct(">I")
+        self.MAX_TOKEN = 4 * (
+            ((self.CHUNK_SIZE // 16 + 1) * 16 + 57 + 2) // 3
+        )
+
+        # Progress callback
         self.onProgress = onProgress
 
-        if not os.path.exists(self.key_path):
-            print('KEY NOT FOUND, GENERATING NEW KEY...')
-            self.generate_key()
-            print('RERUN THE SCRIPT')
-            sys.exit()
+        # Initialize engine
+        self.initialize()
 
-        else:
-            with open(self.key_path,'rb') as file:
-                self.KEY = self.KEY_SCRAMBLER.manipulate_key(file.read(),self.PASSWORD)
-            self.RUN_VARIABLE = True
+
+    def initialize(self):
+
+        # Validate password
+        if not self.PASSWORD:
+            raise ValueError("Password is required")
+
+        # Validate key existence
+        if not os.path.isfile(self.key_path):
+            raise FileNotFoundError(
+                f"Encryption key not found: {self.key_path}"
+            )
+
+        # Read key
+        with open(self.key_path, "rb") as file:
+            raw_key = file.read()
+
+        if not raw_key:
+            raise ValueError("Encryption key is empty")
+
+        # Manipulate key using password
+        self.KEY = self.KEY_SCRAMBLER.manipulate_key(
+            raw_key,
+            self.PASSWORD
+        )
+
+        # Validate generated Fernet key
+
+        try:
+            Fernet(self.KEY)
+        except Exception as error:
+            self.KEY = None
+            raise ValueError("Invalid encryption key") from error
+
+        self.RUN_VARIABLE = True
+
+        return True
 
     # genereting key
     def generate_key(self):
@@ -56,6 +102,8 @@ class engine:
             print('NO KEY FOUND!')
             return
 
+        if file_path.endswith(self.EXT):
+            return False
         fernet = Fernet(self.KEY)
         if not outputFilePath:
             destination_filename = file_path
@@ -85,7 +133,11 @@ class engine:
         REMOVE_FILE = False
         if not self.KEY:
             print('NO KEY FOUND !')
-            return
+            return None
+
+        # check for ext
+        if not file_path.endswith(self.EXT):
+            return False
 
         fernet = Fernet(self.KEY)
         if not outputFilePath:
