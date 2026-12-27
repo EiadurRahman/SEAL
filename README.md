@@ -1,8 +1,6 @@
-<div style="background-color: black; color: antiquewhite;">
-    <h1 style="text-align: center;">SEAL</h1>
-    <p style="text-align: center;">
-        A Python-based CLI tool for encrypting and decrypting individual files or entire directory trees using a password-derived Fernet key
-    </p>
+<div align="center">
+  <h1>SEAL</h1>
+  <p>A Python-based CLI tool for encrypting and decrypting individual files or entire directory trees using a password-derived Fernet key</p>
 </div>
 
 > # How it works?
