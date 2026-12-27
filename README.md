@@ -12,7 +12,7 @@
 
 > ## How to use it?
 
-You can use it as a CLI tool or use the GUI
+You can use it as a CLI tool or use the GUI (In progress)
 
 > ### CLI
 ```bash
