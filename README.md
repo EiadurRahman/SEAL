@@ -13,3 +13,6 @@
 > # How to use it?
 
 You can use it as a CLI tool or use the GUI
+
+> [!NOTE]
+> Useful information that users should know.
