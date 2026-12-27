@@ -15,3 +15,17 @@
 You can use it as a CLI tool or use the GUI
 
 > ### CLI
+```bash
+positional arguments:
+  PATH                 file path
+
+options:
+  -h, --help           show this help message and exit
+  -e, --encrypt        encrypt files
+  -d, --decrypt        decrypt files
+  -gi, --gitignore     pass .gitignore file to ignore files
+  -i, --ignore IGNORE  pass ignore file to ignore files separated by command(,)
+```
+```bash
+python3 main.py path_to_file -e 
+```
