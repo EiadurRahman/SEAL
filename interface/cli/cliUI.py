@@ -17,7 +17,7 @@ class Main:
         parser.add_argument('-e','--encrypt',action='store_true',help='encrypt files')
         parser.add_argument('-d','--decrypt',action='store_true',help='decrypt files')
         parser.add_argument('-gi','--gitignore',action='store_true',help='pass .gitignore file to ignore files')
-        parser.add_argument('-i','--ignore',type=str,help='pass ignore file to ignore files')
+        parser.add_argument('-i','--ignore',type=str,help='pass ignore file to ignore files separated by command(,)')
         self.args = parser.parse_args(argv)
 
         ignore_files = []
