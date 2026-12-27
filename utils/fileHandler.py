@@ -1,5 +1,6 @@
 import os
 import base64
+from fnmatch import fnmatch
 from core.crypt import Engine
 
 class FileHandler:
@@ -51,83 +52,101 @@ class FileHandler:
             return fileName
 
 
+    def is_excluded(self, path: str, base: str) -> bool:
+        name = os.path.basename(path)
+        rel = os.path.relpath(path, base or ".").replace(os.sep, "/")
+        full = os.path.abspath(path)
+        return any(
+            fnmatch(name, p.lstrip("/")) or fnmatch(rel, p.lstrip("/"))
+            or full == os.path.abspath(p)
+            for p in self.EXCLUDE or []
+        )
+
     def DeepListDir(self,InputPath:str,func=None):
         for root, dir, files in os.walk(InputPath):
             for file in files:
                 file_path = os.path.join(root,file)
                 func(file_path)
 
-    def encrypt(self, filePath):
+    def encrypt(self, filePath:str):
         if os.path.isfile(filePath):
-            file_name = os.path.basename(filePath)
+            if not filePath.endswith(self.EXT):
+                file_name = os.path.basename(filePath)
 
-            if self.EXCLUDE and file_name in self.EXCLUDE:
-                return
-            file_dir = os.path.dirname(filePath)
-            destination_path = os.path.join(
-                file_dir,
-                self.fileNameEncode(file_name)
-            )
-            self.CORE_ENGINE.encrypt_file(filePath, destination_path)
+                if self.is_excluded(filePath, os.path.dirname(filePath)):
+                    return
+                file_dir = os.path.dirname(filePath)
+                destination_path = os.path.join(
+                    file_dir,
+                    self.fileNameEncode(file_name)
+                )
+                self.CORE_ENGINE.encrypt_file(filePath, destination_path)
 
         elif os.path.isdir(filePath):
             for root, dirs, files in os.walk(filePath):
                 # Skip excluded directories
-                if self.EXCLUDE:
-                    dirs[:] = [d for d in dirs if d not in self.EXCLUDE]
+                dirs[:] = [
+                    d for d in dirs
+                    if not self.is_excluded(os.path.join(root, d), filePath)
+                ]
                 for file in files:
-                    if self.EXCLUDE and file in self.EXCLUDE:
-                        continue
-                    destination_path = os.path.join(
-                        root,
-                        self.fileNameEncode(file)
-                    )
-                    self.CORE_ENGINE.encrypt_file(
-                        os.path.join(root, file),
-                        destination_path
-                    )
+                    if not file.endswith(self.EXT):
+                        if self.is_excluded(os.path.join(root, file), filePath):
+                            continue
+                        destination_path = os.path.join(
+                            root,
+                            self.fileNameEncode(file)
+                        )
+                        self.CORE_ENGINE.encrypt_file(
+                            os.path.join(root, file),
+                            destination_path
+                        )
 
 
-    def decrypt(self, filePath):
+    def decrypt(self, filePath:str):
         if os.path.isfile(filePath):
-            file_name = os.path.basename(filePath)
-            if self.EXCLUDE and file_name in self.EXCLUDE:
-                return
+            if filePath.endswith(self.EXT):
+                file_name = os.path.basename(filePath)
+                if self.is_excluded(filePath, os.path.dirname(filePath)):
+                    return
 
-            file_dir = os.path.dirname(filePath)
-            destination_path = os.path.join(
-                file_dir,
-                self.fileNameDecode(file_name)
-            )
-            self.CORE_ENGINE.decrypt_file(filePath, destination_path)
+                file_dir = os.path.dirname(filePath)
+                destination_path = os.path.join(
+                    file_dir,
+                    self.fileNameDecode(file_name)
+                )
+                self.CORE_ENGINE.decrypt_file(filePath, destination_path)
         elif os.path.isdir(filePath):
             for root, dirs, files in os.walk(filePath):
                 # Skip excluded directories
-                if self.EXCLUDE:
-                    dirs[:] = [d for d in dirs if d not in self.EXCLUDE]
+                dirs[:] = [
+                    d for d in dirs
+                    if not self.is_excluded(os.path.join(root, d), filePath)
+                ]
 
                 for file in files:
 
-                    if self.EXCLUDE and file in self.EXCLUDE:
+                    if self.is_excluded(os.path.join(root, file), filePath):
                         continue
 
-                    destination_path = os.path.join(
-                        root,
-                        self.fileNameDecode(file)
-                    )
+                    if file.endswith(self.EXT):
+                        destination_path = os.path.join(
+                            root,
+                            self.fileNameDecode(file)
+                        )
 
-                    self.CORE_ENGINE.decrypt_file(
-                        os.path.join(root, file),
-                        destination_path
-                    )
-
-if __name__ == "__main__":
-    exclude = [
-        '.venv'
-    ]
-    FileHandler = FileHandler(Passaword='1234')
-    # FileHandler.DeepListDir(InputPath='/home/yaad/Desktop/seal',func=print_fileName)
-    # print(FileHandler.fileNameEncode('fuckyou'*10))
-    # print(FileHandler.fileNameDecode('hello_err.test'))
-    # FileHandler.encrypt('/home/yaad/Desktop/video-to-ascii/assetsTEST')
-    FileHandler.decrypt('/home/yaad/Desktop/video-to-ascii/assetsTEST')
+                        self.CORE_ENGINE.decrypt_file(
+                            os.path.join(root, file),
+                            destination_path
+                        )
+                        
+# if __name__ == "__main__":
+#     exclude = [
+#         '.venv'
+#     ]
+#     FileHandler = FileHandler(Passaword='1234')
+#     FileHandler.DeepListDir(InputPath='/home/yaad/Desktop/seal',func=print_fileName)
+#     print(FileHandler.fileNameEncode('fuckyou'*10))
+#     print(FileHandler.fileNameDecode('hello_err.test'))
+#     FileHandler.encrypt('/home/yaad/Desktop/video-to-ascii/assetsTEST')
+#     FileHandler.decrypt('/home/yaad/Desktop/video-to-ascii/assetsTEST')
