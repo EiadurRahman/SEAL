@@ -10,15 +10,15 @@ class Engine:
 
     def __init__(
         self,
-        key_path="key.dat",
-        password=None,
+        password:str,
+        KEY_PATH="key.dat",
         onProgress=None
     ):
 
         self.console = Console()
 
         # Configuration
-        self.key_path = key_path
+        self.KEY_PATH = KEY_PATH
         self.CHUNK_SIZE = 1024 ** 2  # 1 MB
         self.EXT = "SEAL"
 
@@ -51,13 +51,12 @@ class Engine:
             raise ValueError("Password is required")
 
         # Validate key existence
-        if not os.path.isfile(self.key_path):
-            raise FileNotFoundError(
-                f"Encryption key not found: {self.key_path}"
-            )
+        if not os.path.isfile(self.KEY_PATH):
+            print('No key found generating one now')
+            self.generate_key()
 
         # Read key
-        with open(self.key_path, "rb") as file:
+        with open(self.KEY_PATH, "rb") as file:
             raw_key = file.read()
 
         if not raw_key:
@@ -83,18 +82,20 @@ class Engine:
 
     # genereting key
     def generate_key(self):
-        if not os.path.exists(self.key_path):
+        if not os.path.exists(self.KEY_PATH):
             key = Fernet.generate_key()
-            with open(self.key_path, "wb") as file:
+            with open(self.KEY_PATH, "wb") as file:
                 file.write(key)
             self.console.print("[bold green]Key generated[/bold green]")
-            return key
+            with open(self.KEY_PATH,'wb') as file:
+                file.write(key)
+            return True
         else:
             print("Key already exists")
-            with open(self.key_path,'rb') as file:
+            with open(self.KEY_PATH,'rb') as file:
                 key = file.read()
             self.console.print("[bold red]alert![/bold red] key already exists")
-            return key
+            return False
 
     def encrypt_file(self, file_path: str, outputFilePath: str = None):
         REMOVE_FILE = False
@@ -184,3 +185,5 @@ class Engine:
             print(f'[ ERROR ] {e}')
             os.remove(tmp)
 
+if __name__ == "__main__":
+    eng = Engine(password='1234')
