@@ -26,6 +26,9 @@ options:
   -gi, --gitignore     pass .gitignore file to ignore files
   -i, --ignore IGNORE  pass ignore file to ignore files separated by command(,)
 ```
+Example :
 ```bash
 python3 main.py path_to_file -e 
+python3 main.py path_to_file -e --gitignore
+python3 main.py path_to_file -e --ignore file1,file2,file3
 ```
