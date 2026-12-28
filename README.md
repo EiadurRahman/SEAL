@@ -12,7 +12,7 @@
 
 > ## How to use it?
 
-You can use it as a CLI tool or use the GUI (In progress)
+You can use it as a CLI tool or use the GUI 
 
 > ### CLI
 ```bash
@@ -32,3 +32,13 @@ python3 main.py path_to_file -e
 python3 main.py path_to_file -e --gitignore
 python3 main.py path_to_file -e --ignore file1,file2,file3
 ```
+> ### GUI
+Run the following
+> python3 main.py --gui
+
+It will open a web UI on your default web browser, or just copy the localhost URL from the terminal and open it in your browser
+
+<p align="center">
+  <img src="assets/image.png" alt="SEAL">
+</p>
+
