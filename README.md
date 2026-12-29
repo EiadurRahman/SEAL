@@ -1,5 +1,9 @@
 <div align="center">
   <h1>SEAL</h1>
+  <p align="center">
+  <img src="assets/seal.jpeg" alt="SEAL">
+</p>
+
   <p>A Python-based CLI/GUI tool for encrypting and decrypting individual files or entire directory trees using a password-derived Fernet key</p>
 </div>
 
