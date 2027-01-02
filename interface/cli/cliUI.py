@@ -14,6 +14,7 @@ class Main:
         )
 
         parser.add_argument('PATH',type=str, help="file path")
+        parser.add_argument('--gui',action='store_true',help='launch the web interface (default when run with no arguments)')
         parser.add_argument('-e','--encrypt',action='store_true',help='encrypt files')
         parser.add_argument('-d','--decrypt',action='store_true',help='decrypt files')
         parser.add_argument('-gi','--gitignore',action='store_true',help='pass .gitignore file to ignore files')

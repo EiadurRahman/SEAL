@@ -1,24 +1,19 @@
 
 import argparse
+import sys
 
 from interface.cli.cliUI import Main as cliMain
 
 
 def main():
 
-    parser = argparse.ArgumentParser(
-        description="SEAL - Secure File Encryption Utility"
-    )
-
-    parser.add_argument(
-        "--gui",
-        action="store_true",
-        help="Launch SEAL Web Interface"
-    )
+    # Only picks the interface; the CLI parser owns -h and the help text
+    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    parser.add_argument("--gui", action="store_true")
 
     args, rest = parser.parse_known_args()
 
-    if args.gui:
+    if args.gui or len(sys.argv) == 1:
 
         from interface.web.webUI import main_page
         from nicegui import ui
